@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ملف الصلاحيات: يخبر أندرويد ما الذي يحق للتطبيق فعله.
+         التطبيق يعمل دون إنترنت تماماً (لا توجد صلاحية INTERNET).
+         الصلاحية الوحيدة هي VIBRATE (الاهتزاز عند انتهاء الجلسة) وتُمنح تلقائياً دون سؤال المستخدم.
+         أُزيلت جميع صلاحيات التخزين والصور والفيديو لأن اختيار الملفات والمجلدات يتم عبر
+         نوافذ النظام نفسه، وهي لا تحتاج إلى أي صلاحية. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.FutureSteps">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
