@@ -1,0 +1,55 @@
+workflows:
+  android-release:
+    name: خطوات مستقبلية - حزمة Google Play (AAB) + APK
+    max_build_duration: 45
+    instance_type: linux_x2
+    environment:
+      java: 17
+      # ---------------------------------------------------------------------
+      # التوقيع — لا توجد أي كلمات مرور داخل هذا الملف.
+      #
+      # الخطوات (مرة واحدة فقط) في موقع Codemagic:
+      #   Teams ← Code signing identities ← Android keystores ← Upload keystore
+      #   ارفع ملف المفتاح، واكتب كلمات المرور والـ alias، واجعل "Reference name"
+      #   هو الاسم المكتوب أدناه بالضبط: futuresteps_upload
+      # عندها يمرّر Codemagic المفتاح إلى البناء تلقائياً.
+      # في Google Play فعّل "Play App Signing" وارفع ملف .aab الناتج.
+      # ---------------------------------------------------------------------
+      android_signing:
+        - futuresteps_upload
+    cache:
+      cache_paths:
+        - ~/.gradle/caches
+        - ~/.gradle/wrapper
+    triggering:
+      events:
+        - push
+        - tag
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: تجهيز أدوات البناء
+        script: |
+          chmod +x ./gradlew
+          if [ -n "$ANDROID_SDK_ROOT" ] && [ -d "$ANDROID_SDK_ROOT" ]; then
+            echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          fi
+      - name: تشغيل الاختبارات الآلية
+        script: |
+          ./gradlew testDebugUnitTest --no-daemon --stacktrace
+      - name: بناء حزمة Google Play الموقّعة (ملف AAB)
+        script: |
+          ./gradlew bundleRelease --no-daemon --stacktrace
+      - name: بناء ملف APK موقّع (للتجربة المباشرة على الهاتف)
+        script: |
+          ./gradlew assembleRelease --no-daemon --stacktrace
+      - name: التحقق من أن ملف APK موقّع
+        script: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          APKSIGNER=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs "$APK" | head -3
+    artifacts:
+      - app/build/outputs/bundle/release/*.aab
+      - app/build/outputs/apk/release/*.apk
+      - app/build/outputs/mapping/release/mapping.txt
